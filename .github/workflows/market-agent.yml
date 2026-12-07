@@ -1,0 +1,32 @@
+name: 24/7 Solana Market Agent
+
+on:
+  schedule:
+    - cron: "0 * * * *"
+  workflow_dispatch: {}
+
+jobs:
+  market-briefing:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run 24/7 market briefing tick & grounding verification
+        run: |
+          npm run watch -- --once --no-cache
+          npm run verify
+        env:
+          COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
+          WALLET_ADDRESS: ${{ secrets.WALLET_ADDRESS || 'AVPKzX2QZ8E23SWR728yhMTnnqr9UjAZdgemfaE3qHg5' }}
+          SOLANA_RPC_URL: https://api.mainnet-beta.solana.com
+          WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}

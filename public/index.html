@@ -1,0 +1,776 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Long Tail 24/7 Solana Market Agent</title>
+    <style>
+      :root {
+        --bg: #0b0f17;
+        --panel: #121826;
+        --panel-2: #172033;
+        --border: #253047;
+        --text: #e6edf7;
+        --muted: #8b9bb4;
+        --cg: #8dc63f;
+        --sol-1: #14f195;
+        --sol-2: #9945ff;
+        --up: #22c55e;
+        --down: #ef4444;
+        --warn: #f59e0b;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+        background: radial-gradient(circle at top right, #17233b 0%, var(--bg) 52%);
+        color: var(--text);
+        line-height: 1.5;
+      }
+      .shell {
+        max-width: 1380px;
+        margin: 0 auto;
+        padding: 24px 24px 48px;
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: center;
+        justify-content: space-between;
+        padding-bottom: 18px;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 20px;
+      }
+      .brand h1 {
+        margin: 0;
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+        border: 1px solid var(--border);
+        background: var(--panel-2);
+        color: var(--text);
+      }
+      .pill.cg {
+        border-color: rgba(141, 198, 63, 0.45);
+        color: var(--cg);
+      }
+      .pill.sol {
+        border-color: rgba(20, 241, 149, 0.4);
+        color: var(--sol-1);
+      }
+      .sub {
+        color: var(--muted);
+        font-size: 13px;
+        margin-top: 4px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      }
+      .controls {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+      input.wallet-input {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        color: var(--text);
+        padding: 8px 12px;
+        border-radius: 8px;
+        width: 340px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 12px;
+      }
+      button {
+        background: linear-gradient(135deg, #215732, #2d7a46);
+        color: #fff;
+        border: 1px solid rgba(141, 198, 63, 0.5);
+        padding: 8px 14px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 13px;
+        cursor: pointer;
+      }
+      button:disabled {
+        opacity: 0.55;
+        cursor: wait;
+      }
+      .kpis {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 20px;
+      }
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 16px;
+      }
+      .kpi-label {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+      }
+      .kpi-val {
+        font-size: 26px;
+        font-weight: 700;
+        margin-top: 4px;
+      }
+      .kpi-sub {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 4px;
+      }
+      .up {
+        color: var(--up);
+      }
+      .down {
+        color: var(--down);
+      }
+      .brief-box {
+        background: linear-gradient(180deg, rgba(141, 198, 63, 0.07), rgba(20, 241, 149, 0.03));
+        border: 1px solid rgba(141, 198, 63, 0.35);
+        border-radius: 12px;
+        padding: 18px 20px;
+        margin-bottom: 20px;
+      }
+      .brief-box h2 {
+        margin: 0 0 10px;
+        font-size: 15px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--cg);
+      }
+      .brief-lead {
+        font-size: 16px;
+        font-weight: 500;
+        margin: 0 0 10px;
+      }
+      .brief-list {
+        margin: 0;
+        padding-left: 18px;
+        display: grid;
+        gap: 8px;
+        font-size: 14px;
+      }
+      .cite {
+        display: inline-block;
+        padding: 1px 6px;
+        margin-left: 3px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        background: rgba(141, 198, 63, 0.14);
+        border: 1px solid rgba(141, 198, 63, 0.45);
+        color: #c9f28b;
+        cursor: pointer;
+        vertical-align: middle;
+      }
+      .cite.sol {
+        background: rgba(20, 241, 149, 0.12);
+        border-color: rgba(20, 241, 149, 0.45);
+        color: var(--sol-1);
+      }
+      .cite:hover {
+        filter: brightness(1.2);
+      }
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1.3fr 1fr;
+        gap: 16px;
+        margin-bottom: 20px;
+      }
+      .section-title {
+        font-size: 14px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--muted);
+        margin: 0 0 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      th {
+        text-align: left;
+        color: var(--muted);
+        font-weight: 600;
+        font-size: 11px;
+        text-transform: uppercase;
+        padding: 8px 6px;
+        border-bottom: 1px solid var(--border);
+      }
+      td {
+        padding: 9px 6px;
+        border-bottom: 1px solid rgba(37, 48, 71, 0.55);
+      }
+      .num {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      .headlines-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 20px;
+      }
+      .h-card {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 15px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .h-title {
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--text);
+        text-decoration: none;
+      }
+      .h-title:hover {
+        text-decoration: underline;
+      }
+      .h-meta {
+        font-size: 12px;
+        color: var(--muted);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+      .move-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        background: var(--panel-2);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 8px 10px;
+        font-size: 12px;
+      }
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 20px;
+      }
+      .tag {
+        display: inline-block;
+        padding: 2px 7px;
+        border-radius: 5px;
+        font-size: 11px;
+        background: var(--panel-2);
+        border: 1px solid var(--border);
+        color: var(--muted);
+      }
+      .tag.ok {
+        border-color: rgba(34, 197, 94, 0.45);
+        color: #86efac;
+      }
+      .tag.warn {
+        border-color: rgba(245, 158, 11, 0.5);
+        color: #fcd34d;
+      }
+      footer {
+        margin-top: 24px;
+        padding-top: 14px;
+        border-top: 1px solid var(--border);
+        font-size: 12px;
+        color: var(--muted);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .drawer-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(5, 8, 15, 0.72);
+        z-index: 40;
+      }
+      .drawer-backdrop.open {
+        display: block;
+      }
+      .drawer {
+        position: fixed;
+        top: 0;
+        right: 0;
+        width: min(560px, 95vw);
+        height: 100vh;
+        background: #0e1422;
+        border-left: 1px solid var(--border);
+        padding: 20px;
+        overflow-y: auto;
+        z-index: 50;
+        transform: translateX(100%);
+        transition: transform 0.2s ease;
+      }
+      .drawer.open {
+        transform: translateX(0);
+      }
+      pre {
+        background: #070b12;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 12px;
+        overflow-x: auto;
+        font-size: 12px;
+        color: #cbd5e1;
+      }
+      @media (max-width: 1020px) {
+        .kpis,
+        .grid-2,
+        .headlines-grid,
+        .grid-3 {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header>
+        <div class="brand">
+          <h1>
+            Long Tail 24/7 Solana Market Agent
+            <span class="pill cg" id="modeBadge">Loading...</span>
+            <span class="pill sol" id="groundingBadge">Grounding...</span>
+          </h1>
+          <div class="sub" id="walletMeta">Initializing...</div>
+        </div>
+        <div class="controls">
+          <input class="wallet-input" id="walletInput" placeholder="Solana wallet address (read-only)" />
+          <button id="refreshBtn">Run Live Briefing</button>
+        </div>
+      </header>
+
+      <section class="kpis" id="kpis"></section>
+
+      <section class="brief-box">
+        <h2>Grounded Executive Briefing — Click any [cg#] or [sol#] badge for API X-Ray</h2>
+        <p class="brief-lead" id="briefLead">Loading briefing...</p>
+        <ul class="brief-list" id="briefBullets"></ul>
+      </section>
+
+      <section class="grid-2">
+        <div class="card">
+          <div class="section-title">
+            <span>24h Portfolio Trajectory</span>
+            <span id="chartMeta"></span>
+          </div>
+          <div id="portfolioChart"></div>
+        </div>
+        <div class="card">
+          <div class="section-title">
+            <span>Solana Onchain Safety & Top DEX Liquidity</span>
+            <span class="pill">Read-only</span>
+          </div>
+          <div id="safetyTable"></div>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-title">
+          <span>CoinGecko News & Insights Linked to Holdings (Price Move Since Headline)</span>
+          <span id="headlineCountMeta"></span>
+        </div>
+        <div class="headlines-grid" id="headlinesGrid"></div>
+      </section>
+
+      <section class="card" style="margin-bottom: 20px;">
+        <div class="section-title">
+          <span>Wallet Holdings (CoinGecko Onchain Balances + Solana RPC Cross-Check)</span>
+          <span id="holdingsMeta"></span>
+        </div>
+        <div id="holdingsTable"></div>
+      </section>
+
+      <section class="grid-3">
+        <div class="card">
+          <div class="section-title"><span>Top 24h Gainers & Losers</span><span id="moversRef"></span></div>
+          <div id="moversPanel"></div>
+        </div>
+        <div class="card">
+          <div class="section-title"><span>Trending on CoinGecko</span><span id="trendingRef"></span></div>
+          <div id="trendingPanel"></div>
+        </div>
+        <div class="card">
+          <div class="section-title"><span>Solana Trending DEX Pools</span><span id="poolsRef"></span></div>
+          <div id="poolsPanel"></div>
+        </div>
+      </section>
+
+      <footer>
+        <div>Data powered by <a href="https://www.coingecko.com/en/api" target="_blank" style="color: var(--cg);">CoinGecko API</a> &amp; Solana Mainnet JSON-RPC (Read-Only · $0 spent · Zero private keys).</div>
+        <div id="disclaimerText"></div>
+      </footer>
+    </div>
+
+    <div class="drawer-backdrop" id="backdrop"></div>
+    <aside class="drawer" id="drawer">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <strong id="drawerTitle" style="font-size:16px;">API Call X-Ray</strong>
+        <button id="closeDrawer" style="padding:4px 10px;background:#1e293b;border-color:#334155;">Close</button>
+      </div>
+      <div id="drawerBody"></div>
+    </aside>
+
+    <script>
+      let currentReport = null;
+
+      function esc(str) {
+        return String(str ?? "")
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;");
+      }
+
+      function usdC(v) {
+        if (v === null || v === undefined) return "n/a";
+        const a = Math.abs(v);
+        const s = a >= 1e12 ? (a / 1e12).toFixed(2) + "T"
+          : a >= 1e9 ? (a / 1e9).toFixed(2) + "B"
+          : a >= 1e6 ? (a / 1e6).toFixed(2) + "M"
+          : a >= 1e3 ? (a / 1e3).toFixed(1) + "K"
+          : a.toFixed(2);
+        return (v < 0 ? "-$" : "$") + s;
+      }
+
+      function priceF(v) {
+        if (v === null || v === undefined) return "n/a";
+        return v >= 1
+          ? "$" + Number(v).toLocaleString("en-US", { maximumFractionDigits: 2 })
+          : "$" + Number(v).toPrecision(4);
+      }
+
+      function pctHtml(v) {
+        if (v === null || v === undefined) return '<span style="color:var(--muted)">n/a</span>';
+        const cls = v >= 0 ? "up" : "down";
+        return `<span class="${cls}">${v >= 0 ? "+" : ""}${Number(v).toFixed(2)}%</span>`;
+      }
+
+      function renderCitations(text) {
+        const escaped = esc(text).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+        return escaped.replace(/\[((?:cg|sol)\d+(?:,(?:cg|sol)\d+)*)\]/g, (_, ids) => {
+          return ids
+            .split(",")
+            .map((id) => {
+              const cls = id.startsWith("sol") ? "cite sol" : "cite";
+              return `<span class="${cls}" data-call-id="${id}">${id}</span>`;
+            })
+            .join("");
+        });
+      }
+
+      function citeBtn(id) {
+        if (!id) return "";
+        const cls = id.startsWith("sol") ? "cite sol" : "cite";
+        return `<span class="${cls}" data-call-id="${id}">${id}</span>`;
+      }
+
+      function svgLineChart(series, { height = 180, width = 620, color = "#8dc63f", markTs = null } = {}) {
+        if (!series || series.length < 2) return '<div style="color:var(--muted);font-size:13px;">Insufficient points</div>';
+        const xs = series.map((p) => p[0]);
+        const ys = series.map((p) => p[1]);
+        const minX = Math.min(...xs), maxX = Math.max(...xs);
+        const minY = Math.min(...ys), maxY = Math.max(...ys);
+        const pad = 14;
+        const spanX = maxX - minX || 1;
+        const spanY = maxY - minY || 1;
+        const pts = series.map(([t, v]) => {
+          const x = pad + ((t - minX) / spanX) * (width - pad * 2);
+          const y = height - pad - ((v - minY) / spanY) * (height - pad * 2);
+          return `${x.toFixed(1)},${y.toFixed(1)}`;
+        });
+        const areaPts = `${pad},${height - pad} ${pts.join(" ")} ${width - pad},${height - pad}`;
+        let marker = "";
+        if (markTs && markTs >= minX && markTs <= maxX) {
+          const mx = pad + ((markTs - minX) / spanX) * (width - pad * 2);
+          marker = `<line x1="${mx.toFixed(1)}" y1="${pad}" x2="${mx.toFixed(1)}" y2="${height - pad}" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4 3" />`;
+        }
+        return `<svg viewBox="0 0 ${width} ${height}" style="width:100%;height:auto;display:block;">
+          <polygon points="${areaPts}" fill="${color}" fill-opacity="0.12" />
+          <polyline fill="none" stroke="${color}" stroke-width="2.2" points="${pts.join(" ")}" />
+          ${marker}
+        </svg>`;
+      }
+
+      function openCallDrawer(callId) {
+        if (!currentReport) return;
+        const rec = currentReport.calls.find((c) => c.id === callId);
+        if (!rec) return;
+        document.getElementById("drawerTitle").textContent = `X-Ray: ${rec.id} (${rec.source})`;
+        document.getElementById("drawerBody").innerHTML = `
+          <div style="display:grid;gap:8px;font-size:13px;margin-bottom:14px;">
+            <div><strong>Method / Endpoint:</strong> <code>${esc(rec.method)} ${esc(rec.endpoint)}</code></div>
+            <div><strong>Status:</strong> ${rec.status} &nbsp;|&nbsp; <strong>Latency:</strong> ${rec.latencyMs}ms &nbsp;|&nbsp; <strong>Cached:</strong> ${rec.cached}</div>
+            <div><strong>Timestamp:</strong> ${esc(rec.timestamp)}</div>
+            <div><strong>Summary:</strong> ${esc(rec.summary)}</div>
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Parameters</div>
+          <pre>${esc(JSON.stringify(rec.params, null, 2))}</pre>
+          <div style="font-size:12px;color:var(--muted);margin:12px 0 6px;">Trimmed Raw API Response</div>
+          <pre>${esc(JSON.stringify(rec.rawTrimmed, null, 2))}</pre>
+        `;
+        document.getElementById("backdrop").classList.add("open");
+        document.getElementById("drawer").classList.add("open");
+      }
+
+      function renderReport(r) {
+        currentReport = r;
+        document.getElementById("walletInput").value = r.walletAddress;
+        document.getElementById("modeBadge").textContent =
+          r.apiMode === "pro" ? "CoinGecko Pro Analyst" : "Free Public Mode";
+        document.getElementById("groundingBadge").textContent = r.grounding?.passed
+          ? `Grounding PASS (${r.grounding.citationsVerified} refs)`
+          : "Grounding Check Needed";
+        document.getElementById("walletMeta").textContent =
+          `Wallet: ${r.walletAddress} · Slot #${r.solanaRpc.slot.toLocaleString("en-US")} · ${r.calls.length} API calls (${r.durationMs}ms)`;
+
+        // KPIs
+        const ps = r.portfolioSeries;
+        const alpha = r.portfolioVsMarketAlphaPct;
+        document.getElementById("kpis").innerHTML = `
+          <div class="card">
+            <div class="kpi-label">Valued Solana Holdings</div>
+            <div class="kpi-val">${usdC(r.totalValueUsd)}</div>
+            <div class="kpi-sub">${r.listedTokensCount} listed tokens · ${r.unlistedOrUnpricedCount} unpriced skipped ${citeBtn(r.holdings[0]?.refs.value)}</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">24h Portfolio vs Global Market</div>
+            <div class="kpi-val">${ps ? pctHtml(ps.changePct) : "n/a"}</div>
+            <div class="kpi-sub">Global 24h: ${pctHtml(r.globalMarket.marketCapChange24hPct)} · Spread: ${alpha !== null ? pctHtml(alpha) : "n/a"} ${citeBtn(r.globalMarket.callId)}</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Solana Mainnet RPC Check</div>
+            <div class="kpi-val" style="color:var(--sol-1)">${r.solanaRpc.nativeSolBalance.toFixed(4)} SOL</div>
+            <div class="kpi-sub">Slot #${r.solanaRpc.slot.toLocaleString("en-US")} ${citeBtn(r.solanaRpc.callIds.slot)} · ${r.solanaRpc.totalActiveTokenAccounts} token accts ${citeBtn(r.solanaRpc.callIds.splTokens)}</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Headlines Linked to Wallet</div>
+            <div class="kpi-val">${r.matchedHeadlines.length}</div>
+            <div class="kpi-sub">API Calls: ${r.calls.length} recorded · Grounded: ${r.grounding?.passed ? "100%" : "Review"}</div>
+          </div>
+        `;
+
+        // Briefing
+        document.getElementById("briefLead").innerHTML = renderCitations(r.headlineSummary.text);
+        document.getElementById("briefBullets").innerHTML = r.bullets
+          .map((b) => `<li>${renderCitations(b.text)}</li>`)
+          .join("");
+
+        // Portfolio chart
+        if (ps) {
+          document.getElementById("chartMeta").innerHTML =
+            `${ps.coveredCoins.join(", ")} (${ps.coveragePct}% coverage) ${ps.callIds.map(citeBtn).join("")}`;
+          document.getElementById("portfolioChart").innerHTML =
+            svgLineChart(ps.series, { height: 210, width: 620, color: "#8dc63f" }) +
+            `<div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:6px;">
+              <span>Start: ${usdC(ps.startUsd)}</span>
+              <span>Current: ${usdC(ps.endUsd)} (${pctHtml(ps.changePct)})</span>
+            </div>`;
+        } else {
+          document.getElementById("portfolioChart").innerHTML =
+            '<div style="color:var(--muted)">No 24h price history available.</div>';
+        }
+
+        // Token safety & DEX liquidity
+        document.getElementById("safetyTable").innerHTML = `
+          <table>
+            <thead><tr><th>Token</th><th>GT</th><th>Top Solana DEX Pool</th><th class="num">Liquidity</th><th>Flags</th></tr></thead>
+            <tbody>
+              ${r.tokenSafety
+                .map((t) => {
+                  const isOk = t.agentRiskFlags.length === 1 && t.agentRiskFlags[0] === "No authority flags";
+                  return `<tr>
+                    <td><strong>${esc(t.symbol)}</strong> ${citeBtn(t.callIds.tokenInfo)} ${citeBtn(t.callIds.topPools)}</td>
+                    <td>${t.gtScore ?? "n/a"}</td>
+                    <td>${esc(t.topPoolName ?? "n/a")}<br><span style="color:var(--muted);font-size:11px;">${esc(t.topPoolDex ?? "")}</span></td>
+                    <td class="num">${usdC(t.topPoolLiquidityUsd)}</td>
+                    <td>${t.agentRiskFlags.map((f) => `<span class="tag ${isOk ? "ok" : "warn"}">${esc(f)}</span>`).join(" ")}</td>
+                  </tr>`;
+                })
+                .join("")}
+            </tbody>
+          </table>
+        `;
+
+        // Headlines
+        document.getElementById("headlineCountMeta").textContent = `${r.matchedHeadlines.length} matched · ${r.unmatchedNewsCount} general items scanned`;
+        document.getElementById("headlinesGrid").innerHTML =
+          r.matchedHeadlines.length === 0
+            ? '<div class="card">No matched CoinGecko headlines in the last 72h for this wallet.</div>'
+            : r.matchedHeadlines
+                .map((mh) => {
+                  const movesHtml = mh.priceMoves
+                    .map((pm) => {
+                      const ts = Date.parse(mh.postedAt);
+                      const spark = svgLineChart(pm.series, {
+                        height: 46,
+                        width: 170,
+                        color: pm.changePct >= 0 ? "#22c55e" : "#ef4444",
+                        markTs: ts,
+                      });
+                      return `<div class="move-row">
+                        <div>
+                          <strong>${esc(pm.symbol)}</strong> since headline:
+                          ${priceF(pm.priceThen)} → ${priceF(pm.priceNow)}
+                          (<strong>${pctHtml(pm.changePct)}</strong>) ${citeBtn(pm.callId)}
+                        </div>
+                        <div style="width:150px;flex-shrink:0;">${spark}</div>
+                      </div>`;
+                    })
+                    .join("");
+
+                  return `<article class="h-card">
+                    <div class="h-meta">
+                      <span class="pill">${esc(mh.kind.toUpperCase())}</span>
+                      <span>${esc(mh.source)}</span>
+                      <span>${new Date(mh.postedAt).toUTCString().slice(0, 22)}</span>
+                      ${citeBtn(mh.discoveryCallId)}
+                    </div>
+                    <a class="h-title" href="${esc(mh.url)}" target="_blank">${esc(mh.title)}</a>
+                    <div style="font-size:12px;color:var(--muted);">
+                      Affects <strong>${mh.matchedHoldings.map((h) => esc(h.symbol)).join(", ")}</strong>
+                      (${usdC(mh.affectedValueUsd)} · ${mh.affectedPortfolioPct}% of wallet) ${citeBtn(mh.holdingsCallId)}
+                    </div>
+                    ${movesHtml}
+                  </article>`;
+                })
+                .join("");
+
+        // Holdings Table
+        document.getElementById("holdingsMeta").textContent = `Showing top ${Math.min(15, r.holdings.length)} of ${r.holdings.length}`;
+        document.getElementById("holdingsTable").innerHTML = `
+          <table>
+            <thead>
+              <tr><th>Token</th><th class="num">Amount</th><th class="num">Price</th><th class="num">Value (USD)</th><th class="num">24h</th><th class="num">Weight</th><th>Provenance</th></tr>
+            </thead>
+            <tbody>
+              ${r.holdings
+                .slice(0, 15)
+                .map(
+                  (h) => `<tr>
+                    <td><strong>${esc(h.symbol)}</strong> <span style="color:var(--muted)">${esc(h.name)}</span></td>
+                    <td class="num">${Number(h.amount).toLocaleString("en-US", { maximumFractionDigits: 4 })}</td>
+                    <td class="num">${priceF(h.priceUsd)}</td>
+                    <td class="num"><strong>${usdC(h.valueUsd)}</strong></td>
+                    <td class="num">${pctHtml(h.change24hPct)}</td>
+                    <td class="num">${h.weightPct.toFixed(1)}%</td>
+                    <td>${citeBtn(h.refs.value)}</td>
+                  </tr>`
+                )
+                .join("")}
+            </tbody>
+          </table>
+        `;
+
+        // Bottom 3-column panels
+        document.getElementById("moversRef").innerHTML = citeBtn(r.movers.callId);
+        document.getElementById("moversPanel").innerHTML = r.movers.available
+          ? `<table><tbody>
+              ${r.movers.topGainers
+                .slice(0, 4)
+                .map((m) => `<tr><td><span class="tag ok">GAIN</span> <strong>${esc(m.symbol)}</strong></td><td class="num">${pctHtml(m.changePct)}</td></tr>`)
+                .join("")}
+              ${r.movers.topLosers
+                .slice(0, 4)
+                .map((m) => `<tr><td><span class="tag warn">LOSS</span> <strong>${esc(m.symbol)}</strong></td><td class="num">${pctHtml(m.changePct)}</td></tr>`)
+                .join("")}
+            </tbody></table>`
+          : `<div style="color:var(--muted);font-size:13px;">${esc(r.movers.note ?? "Unavailable")}</div>`;
+
+        document.getElementById("trendingRef").innerHTML = citeBtn(r.trending.callId);
+        document.getElementById("trendingPanel").innerHTML = `<table><tbody>
+          ${r.trending.coins
+            .slice(0, 7)
+            .map(
+              (c) => `<tr><td><strong>${esc(c.symbol)}</strong> <span style="color:var(--muted)">${esc(c.name)}</span> ${c.heldByWallet ? '<span class="tag ok">HELD</span>' : ""}</td><td class="num">${pctHtml(c.change24hPct)}</td></tr>`
+            )
+            .join("")}
+        </tbody></table>`;
+
+        document.getElementById("poolsRef").innerHTML = citeBtn(r.solanaTrendingPools[0]?.callId);
+        document.getElementById("poolsPanel").innerHTML = r.solanaTrendingPools.length
+          ? `<table><tbody>
+          ${r.solanaTrendingPools
+            .slice(0, 7)
+            .map(
+              (p) => `<tr><td><strong>${esc(p.name)}</strong><br><span style="color:var(--muted);font-size:11px;">${esc(p.dex)} · Vol ${usdC(p.volume24hUsd)}</span></td><td class="num">${pctHtml(p.priceChange24hPct)}</td></tr>`
+            )
+            .join("")}
+        </tbody></table>`
+          : '<div style="color:var(--muted);font-size:13px;">Solana trending DEX pools require a CoinGecko API key.</div>';
+
+        document.getElementById("disclaimerText").textContent = r.disclaimer;
+      }
+
+      document.addEventListener("click", (e) => {
+        const el = e.target.closest("[data-call-id]");
+        if (el) openCallDrawer(el.getAttribute("data-call-id"));
+      });
+
+      document.getElementById("closeDrawer").addEventListener("click", () => {
+        document.getElementById("backdrop").classList.remove("open");
+        document.getElementById("drawer").classList.remove("open");
+      });
+      document.getElementById("backdrop").addEventListener("click", () => {
+        document.getElementById("backdrop").classList.remove("open");
+        document.getElementById("drawer").classList.remove("open");
+      });
+
+      document.getElementById("refreshBtn").addEventListener("click", async () => {
+        const btn = document.getElementById("refreshBtn");
+        btn.disabled = true;
+        btn.textContent = "Fetching live data...";
+        try {
+          const walletAddress = document.getElementById("walletInput").value.trim();
+          const res = await fetch("/api/refresh", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ walletAddress }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || "Refresh failed");
+          renderReport(data);
+        } catch (err) {
+          alert(err.message);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Run Live Briefing";
+        }
+      });
+
+      fetch("/api/briefing")
+        .then((r) => r.json())
+        .then(renderReport)
+        .catch((err) => {
+          document.getElementById("briefLead").textContent = "Failed to load briefing: " + err.message;
+        });
+    </script>
+  </body>
+</html>

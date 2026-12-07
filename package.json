@@ -1,0 +1,35 @@
+{
+  "name": "long-tail-market-agent",
+  "version": "1.0.0",
+  "description": "24/7 Solana Market Briefing Agent powered by CoinGecko API and read-only Solana RPC (Long Tail Hackathon - AI Agents Track)",
+  "type": "module",
+  "main": "dist/cli.js",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "build": "tsc",
+    "brief": "tsx src/cli.ts brief",
+    "watch": "tsx src/cli.ts watch",
+    "verify": "tsx src/cli.ts verify",
+    "serve": "tsx src/cli.ts serve",
+    "test": "node --import tsx --test tests/grounding.test.ts"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  },
+  "keywords": [
+    "solana",
+    "coingecko",
+    "ai-agent",
+    "market-briefing",
+    "long-tail-hackathon"
+  ],
+  "license": "MIT"
+}

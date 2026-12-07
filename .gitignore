@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.env
+.env.local
+.env.*.local
+data/cache/
+data/state.json
+data/runs/
+demo/*.mp4
+demo/*.webm
+demo/*.tmp*
+demo/frames/
+demo/edge-profile/
+demo/check/
+*.log
+.DS_Store
+Thumbs.db
